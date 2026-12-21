@@ -1,5 +1,41 @@
-# fleet delivers this repository's tickets from a hub; the jobs run in this image
+# fleet delivers this repository's tickets from a hub: issues labelled repo-sharp-compact, a draft pull request, never a merge.
 version = 2
+extends = ["fleet:github-issues", "fleet:workflows"]
+base = "main"
+
+[tracker]
+ready = '(?im)^\W*acceptance criteria'  # no turn before the issue has an "Acceptance criteria" line
+
+[roles.implement]
+model = "sonnet"
+
+[roles.review]
+model = "opus"
+
+[roles.ship]
+model = "haiku"
+
+[steps.tests]  # what the CI runs, on the reviewed commit, in the job's container
+kind = "run"
+record = "tests"
+after = "implement"
+run = "cd {dir} && claude plugin validate . && claude plugin test ."
+max_reworks = 2
+
+[workflows.default]
+steps = ["tests"]
+
+[workflows.quick-fix]
+steps = ["tests"]
+
+[workflows.feature]
+steps = ["design", "design-ok", "qa", "tests"]
+
+[budget]
+ticket_usd = 2.0
 
 [symphony]
-runner_image = "fleet-worker:fleet-kit"
+runner_image = "fleet-worker:fleet-kit"  # the image of fleet's jobs
+
+[gate]
+max_review_rounds = 2
