@@ -1,0 +1,5 @@
+# fleet delivers this repository's tickets from a hub; the jobs run in this image
+version = 2
+
+[symphony]
+runner_image = "fleet-worker:fleet-kit"
